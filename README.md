@@ -50,6 +50,39 @@ At each event, a memory may be rehearsed, causing its neural connection to stren
 
 The model also compares several rehearsal probabilities to explore how rehearsal frequency affects long-term connection strength. More frequent rehearsal produces stronger and more persistent connections, while infrequent rehearsal allows decay to dominate.
 
+### Model 10 — Monte Carlo Simulation of Rehearsal and Forgetting
+
+Runs the rehearsal-and-decay model 1,000 times at each of 25 rehearsal probabilities to measure average final connection strength, variability between simulations, and the probability that a memory stays above a retention threshold.
+
+Retention rises along an S-shaped curve rather than switching on at a sharp cutoff. The simulated means match the derived theoretical equilibrium
+
+$$
+w^* = \frac{p\eta}{p\eta + (1-p)\lambda}
+$$
+
+with a mean absolute error of about 0.001, and the equilibrium predicts a critical rehearsal probability of $p_c = 1/6 \approx 0.167$ at which expected connection strength reaches 0.5.
+
+### Model 11 — Interacting Neurons
+
+Moves from single connections to a network of six neurons with binary activity, fixed excitatory and inhibitory weights, and a shared activation threshold.
+
+Experiments remove inhibition, remove external stimulation, and raise the threshold to show how activity patterns depend on the balance between excitation, inhibition, input, and threshold.
+
+### Model 12 — Hebbian Learning in a Neural Network
+
+Adds bounded Hebbian learning to the network from Model 11, written in matrix form as
+
+$$
+W_{t+1} = W_t + \eta(\mathbf{x}\mathbf{x}^T)\odot(1-W_t)
+$$
+
+with self-connections removed. Four experiments show that the network:
+
+1. Strengthens connections only between coactive neurons, matching the theoretical learning curve $w_t = 1-(1-\eta)^t$.
+2. Reconstructs a learned pattern from a single-neuron cue and holds it without further stimulation (associative retrieval).
+3. Merges two stored memories into one pattern when they share a neuron (representational crosstalk).
+4. Retrieves two nonoverlapping memories independently, with zero intrusions compared with two per test for overlapping memories.
+
 ## Tools
 
 - Python
@@ -59,19 +92,14 @@ The model also compares several rehearsal probabilities to explore how rehearsal
 
 ## Current Direction
 
-The next stage of the project will use Monte Carlo simulation to run the rehearsal-and-decay model many times for each rehearsal probability.
+The project now spans single-connection models of decay and reinforcement, Monte Carlo analysis, and a small recurrent network that learns and retrieves memories through Hebbian plasticity.
 
-This will make it possible to examine average long-term connection strength, variability between simulations, and whether there is a rehearsal frequency at which Hebbian strengthening begins to consistently outweigh decay.
+Model 12 leaves several limitations open, which point to natural next steps:
 
-Future experiments may also vary parameters including:
-
-- Presynaptic activity
-- Postsynaptic activity
-- Initial connection strength
-- Learning rate
-- Decay rate
-
-These experiments can help explore how different learning and forgetting mechanisms interact within the model.
+- Adding synaptic decay to the network, so stored connections can be forgotten
+- Adding inhibition or synaptic weakening to the learning rule
+- Using continuous rather than binary neural activity
+- Scaling to larger networks and testing how many memories they can store and retrieve
 
 Longer-term models may combine learning, decay, consolidation, interference, and competitive retrieval into a more complete computational memory system.
 

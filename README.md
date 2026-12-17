@@ -4,7 +4,9 @@ A Python project exploring how memories can be represented, strengthened, forgot
 
 The goal of this project is to build increasingly sophisticated models of memory while developing an intuitive understanding of the mathematics and computational principles behind learning and forgetting.
 
-## Models
+# Models
+
+## Phase 1 - Memory Dynamics
 
 ### Model 1 — Passive Memory Decay
 
@@ -30,6 +32,8 @@ Models how the formation of a new memory can interfere with and weaken the retri
 
 Models retrieval as competition between memories, where a stronger competing memory can prevent another memory from being successfully retrieved.
 
+## Phase 2 - Synaptic Plasticity
+
 ### Model 7 — Hebbian Learning
 
 Introduces Hebbian learning, where the strength of a connection increases based on the simultaneous activity of presynaptic and postsynaptic neurons.
@@ -50,6 +54,8 @@ At each event, a memory may be rehearsed, causing its neural connection to stren
 
 The model also compares several rehearsal probabilities to explore how rehearsal frequency affects long-term connection strength. More frequent rehearsal produces stronger and more persistent connections, while infrequent rehearsal allows decay to dominate.
 
+## Phase 3 - Stochastic Analysis
+
 ### Model 10 — Monte Carlo Simulation of Rehearsal and Forgetting
 
 Runs the rehearsal-and-decay model 1,000 times at each of 25 rehearsal probabilities to measure average final connection strength, variability between simulations, and the probability that a memory stays above a retention threshold.
@@ -61,6 +67,8 @@ w^* = \frac{p\eta}{p\eta + (1-p)\lambda}
 $$
 
 with a mean absolute error of about 0.001, and the equilibrium predicts a critical rehearsal probability of $p_c = 1/6 \approx 0.167$ at which expected connection strength reaches 0.5.
+
+## Phase 4 - Recurrent Networks
 
 ### Model 11 — Interacting Neurons
 

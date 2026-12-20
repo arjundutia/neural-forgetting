@@ -91,6 +91,17 @@ with self-connections removed. Four experiments show that the network:
 3. Merges two stored memories into one pattern when they share a neuron (representational crosstalk).
 4. Retrieves two nonoverlapping memories independently, with zero intrusions compared with two per test for overlapping memories.
 
+## Phase 5 - Associative Memory
+
+### Model 13 — Classical Hopfield Networks
+
+Introduces bipolar recurrent neural networks using symmetric
+Hebbian weights, asynchronous updates, and an energy function.
+Demonstrates successful reconstruction of corrupted memories,
+nonincreasing network energy during retrieval, and independent
+retrieval of two orthogonal memory patterns stored within a
+shared weight matrix.
+
 ## Tools
 
 - Python

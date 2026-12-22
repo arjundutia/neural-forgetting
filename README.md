@@ -1,141 +1,134 @@
 # Computational Models of Memory and Forgetting
 
-A Python project exploring how memories can be represented, strengthened, forgotten, interfered with, and retrieved using simple computational models.
+How do memories strengthen, fade, interfere with one another, and get retrieved? This project explores those questions through 14 computational models in Python, building from a single exponential decay curve to Hopfield networks that reconstruct corrupted memories.
 
-The goal of this project is to build increasingly sophisticated models of memory while developing an intuitive understanding of the mathematics and computational principles behind learning and forgetting.
+Each model addresses a limitation or question raised by earlier ones. The notebooks include the math, code, plots, and interpretation, and the later ones also cover hypotheses and limitations.
 
-# Models
+## Key Results
 
-## Phase 1 - Memory Dynamics
+- **Theory matches simulation (Model 10).** A derived equilibrium for memory strength under random rehearsal and decay matches Monte Carlo means with a mean absolute error of approximately 0.0012.
+- **Overlapping memories merge (Model 12).** In a small Hebbian network, two memories sharing one neuron collapse into a single merged pattern during retrieval. Nonoverlapping memories are retrieved with zero intrusions.
+- **Stored memories compete (Model 14).** At 40% cue corruption, a 100-neuron Hopfield network storing one memory recovers it in 100% of trials. With five stored memories, exact recovery falls to 46.8%.
 
-### Model 1 — Passive Memory Decay
+![Effect of memory interference on Hopfield network retrieval robustness](images/model_14_retrieval_comparison.png)
 
-Introduces a numerical representation of memory strength over time using exponential decay.
+## Models
 
-### Model 2 — Memory Reinforcement
+| # | Model | Core idea |
+|---|---|---|
+| | **Phase 1: Memory Dynamics** | |
+| 1 | [Passive Decay](phase_01_memory_dynamics/01_passive_decay.ipynb) | Memory strength decays exponentially |
+| 2 | [Reinforcement](phase_01_memory_dynamics/02_memory_reinforcement.ipynb) | A review strengthens a memory, with diminishing returns |
+| 3 | [Spaced Repetition](phase_01_memory_dynamics/03_spaced_repetition.ipynb) | Periodic reviews keep a memory retrievable for longer |
+| 4 | [Consolidation](phase_01_memory_dynamics/04_memory_consolidation.ipynb) | Each review also slows future decay |
+| 5 | [Interference](phase_01_memory_dynamics/05_memory_interference.ipynb) | New learning weakens an existing memory |
+| 6 | [Competitive Retrieval](phase_01_memory_dynamics/06_competitive_retrieval.ipynb) | An intact memory can lose to a stronger competitor |
+| | **Phase 2: Synaptic Plasticity** | |
+| 7 | [Hebbian Learning](phase_02_synaptic_plasticity/07_hebbian_learning.ipynb) | Coactive neurons strengthen their connection |
+| 8 | [Bounded Hebbian Learning](phase_02_synaptic_plasticity/08_bounded_hebbian_learning.ipynb) | Strengthening slows as a connection nears its maximum |
+| 9 | [Rehearsal and Decay](phase_02_synaptic_plasticity/09_hebbian_learning_with_rehearsal_and_decay.ipynb) | Random rehearsal competes with forgetting |
+| | **Phase 3: Stochastic Analysis** | |
+| 10 | [Monte Carlo Rehearsal](phase_03_stochastic_analysis/10_monte_carlo_rehearsal.ipynb) | Repeated simulations test a derived equilibrium |
+| | **Phase 4: Recurrent Networks** | |
+| 11 | [Interacting Neurons](phase_04_recurrent_networks/11_interacting_neurons.ipynb) | Excitation, inhibition, input, and threshold shape activity |
+| 12 | [Hebbian Network Learning](phase_04_recurrent_networks/12_hebbian_network_learning.ipynb) | A network learns patterns and recalls them from partial cues |
+| | **Phase 5: Associative Memory** | |
+| 13 | [Hopfield Networks](phase_05_associative_memory/13_hopfield-network.ipynb) | Memories act as stable states of an energy function |
+| 14 | [Retrieval Robustness](phase_05_associative_memory/14_retrieval_robustness.ipynb) | Cue corruption and competing memories limit recall |
 
-Models how repeated reinforcement can strengthen a memory and keep it above a retrieval threshold.
+## Selected Findings
 
-### Model 3 — Spaced Repetition
+### Rehearsal vs. forgetting (Models 9 and 10)
 
-Models how periodically reinforcing a memory can preserve its retrievability over longer periods of time.
+At each step, a connection is rehearsed with probability $p$ or decays:
 
-### Model 4 — Memory Consolidation
+$$
+w_{t+1} =
+\begin{cases}
+w_t + \eta(1-w_t) & \text{with probability } p \\
+w_t - \lambda w_t & \text{with probability } 1-p
+\end{cases}
+$$
 
-Builds upon spaced repetition by allowing the decay rate to decrease as a memory is repeatedly reinforced, representing increasing resistance to forgetting.
-
-### Model 5 — Memory Interference
-
-Models how the formation of a new memory can interfere with and weaken the retrievability of an existing memory.
-
-### Model 6 — Competitive Retrieval
-
-Models retrieval as competition between memories, where a stronger competing memory can prevent another memory from being successfully retrieved.
-
-## Phase 2 - Synaptic Plasticity
-
-### Model 7 — Hebbian Learning
-
-Introduces Hebbian learning, where the strength of a connection increases based on the simultaneous activity of presynaptic and postsynaptic neurons.
-
-This allows memory strength to emerge from simulated neural activity rather than being manually assigned.
-
-### Model 8 — Bounded Hebbian Learning
-
-Extends the Hebbian learning model by introducing diminishing strengthening as a connection approaches its maximum strength.
-
-This prevents connection strength from increasing indefinitely and causes repeatedly activated connections to converge toward an upper bound.
-
-### Model 9 — Hebbian Learning with Rehearsal and Decay
-
-Combines Hebbian strengthening with exponential decay.
-
-At each event, a memory may be rehearsed, causing its neural connection to strengthen, or remain inactive, causing the connection to decay.
-
-The model also compares several rehearsal probabilities to explore how rehearsal frequency affects long-term connection strength. More frequent rehearsal produces stronger and more persistent connections, while infrequent rehearsal allows decay to dominate.
-
-## Phase 3 - Stochastic Analysis
-
-### Model 10 — Monte Carlo Simulation of Rehearsal and Forgetting
-
-Runs the rehearsal-and-decay model 1,000 times at each of 25 rehearsal probabilities to measure average final connection strength, variability between simulations, and the probability that a memory stays above a retention threshold.
-
-Retention rises along an S-shaped curve rather than switching on at a sharp cutoff. The simulated means match the derived theoretical equilibrium
+Setting the expected change to zero gives the long-run mean strength ([handwritten derivation](images/equilibrium_derivation.png)):
 
 $$
 w^* = \frac{p\eta}{p\eta + (1-p)\lambda}
 $$
 
-with a mean absolute error of about 0.001, and the equilibrium predicts a critical rehearsal probability of $p_c = 1/6 \approx 0.167$ at which expected connection strength reaches 0.5.
+Model 10 tests this with 1,000 simulations at each of 25 rehearsal probabilities. With $\eta = 0.05$ and $\lambda = 0.01$, the equilibrium reaches the 0.5 retention threshold at $p_c = 1/6 \approx 0.167$.
 
-## Phase 4 - Recurrent Networks
+The probability of finishing above that threshold rises along an S-shaped curve rather than switching on at a sharp cutoff.
 
-### Model 11 — Interacting Neurons
+### Learning and crosstalk in a network (Model 12)
 
-Moves from single connections to a network of six neurons with binary activity, fixed excitatory and inhibitory weights, and a shared activation threshold.
-
-Experiments remove inhibition, remove external stimulation, and raise the threshold to show how activity patterns depend on the balance between excitation, inhibition, input, and threshold.
-
-### Model 12 — Hebbian Learning in a Neural Network
-
-Adds bounded Hebbian learning to the network from Model 11, written in matrix form as
+Bounded Hebbian learning extends to a full network in matrix form, with self-connections removed:
 
 $$
 W_{t+1} = W_t + \eta(\mathbf{x}\mathbf{x}^T)\odot(1-W_t)
 $$
 
-with self-connections removed. Four experiments show that the network:
+After training, a six-neuron network rebuilds a three-neuron pattern from a single active neuron and holds it without further input. When two stored patterns share a neuron, activity spreads from one representation to the other during retrieval.
 
-1. Strengthens connections only between coactive neurons, matching the theoretical learning curve $w_t = 1-(1-\eta)^t$.
-2. Reconstructs a learned pattern from a single-neuron cue and holds it without further stimulation (associative retrieval).
-3. Merges two stored memories into one pattern when they share a neuron (representational crosstalk).
-4. Retrieves two nonoverlapping memories independently, with zero intrusions compared with two per test for overlapping memories.
+Neither memory's learned connections are erased, but the network cannot recall the tested overlapping patterns independently. In contrast, both nonoverlapping patterns are successfully reconstructed with zero unintended neural activations.
 
-## Phase 5 - Associative Memory
+### Retrieval under corruption (Models 13 and 14)
 
-### Model 13 — Classical Hopfield Networks
+The implemented Hopfield networks use bipolar states ($\pm 1$), symmetric weights, zero self-connections, and asynchronous updates that never increase the network's energy:
 
-Introduces bipolar recurrent neural networks using symmetric
-Hebbian weights, asynchronous updates, and an energy function.
-Demonstrates successful reconstruction of corrupted memories,
-nonincreasing network energy during retrieval, and independent
-retrieval of two orthogonal memory patterns stored within a
-shared weight matrix.
+$$
+E(\mathbf{x}) = -\frac{1}{2}\mathbf{x}^T W \mathbf{x}
+$$
 
-### Model 14 — Retrieval Robustness
+Model 14 flips a fraction of a stored pattern's neurons and measures how often a 100-neuron network recovers the intended pattern exactly.
 
-Investigates how cue corruption and competing memories
-affect associative retrieval in Hopfield networks.
+The experiments use 500 retrieval trials per corruption level, with randomized corruption locations and asynchronous update orders. The five-memory condition uses ten independently trained networks sharing one target memory, with 50 trials per network at each corruption level.
 
-Uses 10,000 Monte Carlo retrieval trials to validate the
-theoretical 50% corruption threshold for single-memory
-networks and demonstrate reduced retrieval robustness
-when multiple memories are stored.
+Across ten corruption levels and two memory-load conditions, a total of 10,000 Monte Carlo retrieval trials are conducted.
 
-## Tools
+| Cue corruption | 1 stored memory | 5 stored memories |
+|---:|---:|---:|
+| 10% | 100% | 100% |
+| 25% | 100% | 98.8% |
+| 40% | 100% | 46.8% |
+| 49% | 100% | 1.0% |
+| 50% | 49.2% | 0.2% |
+| 51% | 0% | 0% |
 
-- Python
-- NumPy
-- Matplotlib
-- Jupyter Notebook
+With one memory, recall succeeds below 50% corruption and fails above it, where the network instead converges to the inverse pattern. At exactly 50% corruption, retrieval succeeds in 49.2% of trials, closely matching the theoretical prediction of 50%.
 
-## Current Direction
+With five stored memories, retrieval performance declines earlier and more gradually across the tested corruption levels, demonstrating reduced robustness due to interference between memory representations.
 
-The project now spans single-connection models of decay and reinforcement, Monte Carlo analysis, and a small recurrent network that learns and retrieves memories through Hebbian plasticity.
+Despite achieving only 46.8% exact retrieval success at 40% corruption, the five-memory networks maintain a mean bitwise accuracy of 83.4% across all trials. Unsuccessful exact retrieval therefore does not necessarily imply complete loss of information about the intended memory.
 
-Model 12 leaves several limitations open, which point to natural next steps:
+## Getting Started
 
-- Adding synaptic decay to the network, so stored connections can be forgotten
-- Adding inhibition or synaptic weakening to the learning rule
-- Using continuous rather than binary neural activity
-- Scaling to larger networks and testing how many memories they can store and retrieve
+```bash
+git clone https://github.com/arjundutia/neural-forgetting.git
+cd neural-forgetting
+pip install numpy matplotlib notebook
+jupyter notebook
+```
 
-Longer-term models may combine learning, decay, consolidation, interference, and competitive retrieval into a more complete computational memory system.
+Each notebook is self-contained, so you can open any model directly or follow them in order.
 
-## Motivation
+The notebooks were created with Python 3.13. Models 10, 13, and 14 use fixed random seeds for reproducibility. Model 9 does not, so its curves change between runs.
 
-Memory is not simply a matter of storing or deleting information. Memories can weaken over time, become strengthened through repetition, interfere with one another, and compete during retrieval.
+## Limitations
 
-At the neural level, learning can also be understood as changes in the strength of connections between neurons.
+These are simplified computational models, not biologically accurate simulations. Parameters such as learning rates, decay rates, and thresholds were chosen by hand rather than fitted to human or neural data.
 
-This project explores how these processes can emerge from relatively simple mathematical rules and computational mechanisms, while developing an understanding of the intersection between mathematics, neuroscience, and cognitive science.
+The network experiments are also relatively small, using 6 to 100 neurons and at most five stored memories. Model 14 evaluates one target memory across ten independent sets of competing memories, limiting the generalizability of its quantitative results.
+
+Agreement between mathematical predictions and simulations establishes consistency within the model's assumptions rather than biological validity.
+
+## Next Steps
+
+- **Model 15:** Investigate how network size, memory load, and pattern similarity affect storage capacity and retrieval interference.
+- **Model 16:** Introduce synaptic decay and rehearsal into recurrent associative memory networks.
+- Combine learning, consolidation, interference, and forgetting in a unified computational memory system.
+- Produce a research report documenting the mathematical foundations, experimental methodology, results, and limitations.
+
+## Reference
+
+Hopfield, J. J. (1982). Neural networks and physical systems with emergent collective computational abilities. *Proceedings of the National Academy of Sciences, 79*(8), 2554–2558. https://doi.org/10.1073/pnas.79.8.2554

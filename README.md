@@ -102,6 +102,16 @@ nonincreasing network energy during retrieval, and independent
 retrieval of two orthogonal memory patterns stored within a
 shared weight matrix.
 
+### Model 14 — Retrieval Robustness
+
+Investigates how cue corruption and competing memories
+affect associative retrieval in Hopfield networks.
+
+Uses 10,000 Monte Carlo retrieval trials to validate the
+theoretical 50% corruption threshold for single-memory
+networks and demonstrate reduced retrieval robustness
+when multiple memories are stored.
+
 ## Tools
 
 - Python
